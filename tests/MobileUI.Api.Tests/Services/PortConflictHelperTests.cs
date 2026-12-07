@@ -69,4 +69,24 @@ Active Connections
 
         Assert.That(message, Does.Contain("65530"));
     }
+
+    [Test]
+    public void TryGetParentProcessId_CurrentProcess_ReturnsThePlausiblePid()
+    {
+        var parentPid = PortConflictHelper.TryGetParentProcessId(Environment.ProcessId);
+
+        Assert.That(parentPid, Is.Not.Null);
+        Assert.That(parentPid, Is.Not.EqualTo(Environment.ProcessId));
+        Assert.That(parentPid, Is.GreaterThan(0));
+    }
+
+    [Test]
+    public void TryGetParentProcessId_NonExistentPid_ReturnsNull()
+    {
+        // Windows PIDs are always a multiple of 4 and capped well below this value,
+        // so it can never collide with a real th32ProcessID in the toolhelp snapshot.
+        var parentPid = PortConflictHelper.TryGetParentProcessId(int.MaxValue - 3);
+
+        Assert.That(parentPid, Is.Null);
+    }
 }
