@@ -272,6 +272,7 @@ for (var attempt = 1; attempt <= totalAttempts; attempt++)
 
         var backoff = portRetryBackoffs[attempt - 1];
         LogStartup(startupLogPath, $"WARNING: port already in use (attempt {attempt}/{totalAttempts}): {ex.Message}; retrying in {backoff.TotalSeconds}s");
+        LogStartup(startupLogPath, PortConflictHelper.BuildDiagnosticMessage(new HashSet<int> { 5000, 5001 }));
         await Task.Delay(backoff);
     }
     catch (Exception ex)
